@@ -5,7 +5,9 @@ on:
     branches: [ main, dev ]
     paths:
       - '**.cpp'
+      - '**.c'
       - '**.h'
+      - 'midi/**'
       - 'Makefile'
       - '**/Makefile'
       - 'CMakeLists.txt'
@@ -16,7 +18,9 @@ on:
     branches: [ main, dev ]
     paths:
       - '**.cpp'
+      - '**.c'
       - '**.h'
+      - 'midi/**'
       - 'Makefile'
       - '**/Makefile'
       - 'CMakeLists.txt'
@@ -113,6 +117,40 @@ jobs:
       with:
         name: ${{ matrix.artifact_name }}
         path: ${{ matrix.zip_name }}
+        retention-days: 7
+
+  build-dos:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Install tools
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y xxd make zip
+
+    - name: Install DJGPP cross compiler
+      run: |
+        curl -sSL -o djgpp.tar.bz2 https://github.com/andrewwutw/build-djgpp/releases/download/v3.4/djgpp-linux64-gcc1220.tar.bz2
+        tar xjf djgpp.tar.bz2 -C "$HOME"
+        echo "$HOME/djgpp/bin" >> "$GITHUB_PATH"
+
+    - name: Build
+      run: make -C msdos -j"$(nproc)" DOCKER=0 dist
+
+    - name: Package
+      run: |
+        test -f msdos/build/dist/BBOUNCE/BBOUNCE.EXE
+        cd msdos/build/dist
+        zip -r ../../../BouncingBabies-DOS.zip BBOUNCE
+        ls -la ../../../BouncingBabies-DOS.zip
+
+    - name: Upload Build Artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: BouncingBabies-DOS
+        path: BouncingBabies-DOS.zip
         retention-days: 7
 
   build-msi-windows:
@@ -479,7 +517,7 @@ jobs:
         retention-days: 7
 
   create-release:
-    needs: [build-windows, build-msi-windows, build-msix-windows]
+    needs: [build-windows, build-msi-windows, build-msix-windows, build-dos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -511,6 +549,12 @@ jobs:
         name: bouncing-babies-build-arm64
         path: release
 
+    - name: Download DOS Artifact
+      uses: actions/download-artifact@v4
+      with:
+        name: BouncingBabies-DOS
+        path: release
+
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v2
       with:
@@ -520,6 +564,7 @@ jobs:
           release/BouncingBabies-arm64.msix
           release/BouncingBabies-Portable.zip
           release/BouncingBabies-Portable-arm64.zip
+          release/BouncingBabies-DOS.zip
         tag_name: ${{ github.ref == 'refs/heads/main' && format('v{0}', github.run_number) || format('dev-v{0}', github.run_number) }}
         name: ${{ github.ref == 'refs/heads/main' && format('Release v{0}', github.run_number) || format('Dev Build v{0}', github.run_number) }}
         draft: false
@@ -533,12 +578,13 @@ jobs:
           **Build:** #${{ github.run_number }}
 
           ### 👶 Baby Bounce Rescue
-          An SDL accelerated video game for Windows and Linux.
+          An SDL accelerated video game for Windows, Linux and MS-DOS.
 
           ### 📦 Downloads
           - **BouncingBabies.msi** — Windows installer with Start Menu and optional desktop shortcuts
           - **BouncingBabies.msix** — Unsigned package ready for Microsoft Store submission
           - **BouncingBabies-Portable.zip** — Portable version, no installation required
+          - **BouncingBabies-DOS.zip** — MS-DOS version (BBOUNCE.EXE, DPMI built in): 486DX+, 16 MB+, VESA hicolor, optional Sound Blaster. Runs in DOSBox (`cycles=max`)
 
           ### ✨ Installer Features (MSI)
           - ✅ Start Menu shortcut
