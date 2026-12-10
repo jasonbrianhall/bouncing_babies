@@ -5,7 +5,9 @@
 #include <cstdio>
 #include <cstring>
 #include <cstdlib>
-#include <mutex>
+#ifndef __DJGPP__
+#include <mutex>   // DJGPP (MS-DOS) has no threads, and no std::mutex
+#endif
 #include <string>
 
 #ifdef _WIN32
@@ -60,7 +62,9 @@ int ChVibrato[16];
 VirtualMixer* g_midi_mixer = nullptr;
 int g_midi_mixer_channel = -1;
 
+#ifndef __DJGPP__
 static std::mutex g_midi_render_mutex;
+#endif
 
 // ============================================================================
 // MIDI file parsing (ported unchanged from midiplayer.cpp)
@@ -416,7 +420,14 @@ void processEvents() {
 // ============================================================================
 
 static std::string make_temp_midi_path() {
-#ifdef _WIN32
+#if defined(__DJGPP__)
+    // MS-DOS: no /tmp. %TEMP% (or %TMP%) if set, else the current folder.
+    const char* dir = getenv("TEMP");
+    if (!dir || !*dir) dir = getenv("TMP");
+    std::string path = (dir && *dir) ? std::string(dir) : std::string(".");
+    if (path.back() != '\\' && path.back() != '/') path += '\\';
+    return path + "BBMIDI.TMP";
+#elif defined(_WIN32)
     char tmp_dir[MAX_PATH];
     GetTempPathA(MAX_PATH, tmp_dir);
     char tmp_file[MAX_PATH];
@@ -433,7 +444,9 @@ static std::string make_temp_midi_path() {
 bool render_midi_to_wav(const std::vector<uint8_t> &midi_bytes,
                          std::vector<uint8_t> &out_wav,
                          int volume) {
+#ifndef __DJGPP__
     std::lock_guard<std::mutex> lock(g_midi_render_mutex);
+#endif
 
     std::string tmp_path = make_temp_midi_path();
     FILE* tf = fopen(tmp_path.c_str(), "wb");

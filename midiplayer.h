@@ -27,7 +27,11 @@
 #define META_TEXT           0x01
 
 // Audio settings
+#ifdef __DJGPP__
+#define SAMPLE_RATE     22050   // MS-DOS: half the memory for the rendered music (see msdos/README.md)
+#else
 #define SAMPLE_RATE     44100
+#endif
 #define AUDIO_CHANNELS  2
 #define AUDIO_BUFFER    1024
 

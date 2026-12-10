@@ -10,6 +10,11 @@
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_ttf.h>
+#ifdef __DJGPP__
+// MS-DOS build (msdos/): SDL3's DOS port behind msdos/compat/SDL2/*.h.
+// SDL_main sets up the near pointers SDL needs on DOS.
+#include <SDL3/SDL_main.h>
+#endif
 #include "font_data.h"
 #include <vector>
 #include <cmath>
@@ -28,6 +33,15 @@
 static const int SCREEN_W = 800;
 static const int SCREEN_H = 600;
 static const int GROUND_Y = 520;
+
+// Output rate of every audio device; the MIDI music is rendered at the same
+// rate (SAMPLE_RATE in midiplayer.h). MS-DOS uses half, to halve the memory
+// the pre-rendered music takes.
+#ifdef __DJGPP__
+static const int AUDIO_RATE = 22050;
+#else
+static const int AUDIO_RATE = 44100;
+#endif
 
 // The 3 catch zones the firefighter team can occupy, spanning the
 // whole width of the screen: near the building, mid-screen, near the ambulance.
@@ -170,7 +184,7 @@ static void normalizePeak(std::vector<Sint16>& pcm, float targetPeak = 0.92f) {
     if (gain <= 1.f) return; // already loud enough; don't attenuate
     for (Sint16& s : pcm) {
         int32_t v = (int32_t)std::lround(s * gain);
-        s = (Sint16)std::clamp(v, -32768, 32767);
+        s = (Sint16)std::clamp<int32_t>(v, -32768, 32767);
     }
 }
 
@@ -718,7 +732,7 @@ int main(int argc, char** argv) {
     }
 
     SDL_AudioSpec want{};
-    want.freq = 44100;
+    want.freq = AUDIO_RATE;
     want.format = AUDIO_S16SYS;
     want.channels = 1;
     want.samples = 2048;
@@ -729,7 +743,7 @@ int main(int argc, char** argv) {
     // gMusicDev's declaration for why this needs to be separate from
     // gAudioDev's SFX queue.
     SDL_AudioSpec wantMusic{};
-    wantMusic.freq = 44100;
+    wantMusic.freq = AUDIO_RATE;
     wantMusic.format = AUDIO_S16SYS;
     wantMusic.channels = 1;
     wantMusic.samples = 2048;
@@ -745,6 +759,15 @@ int main(int argc, char** argv) {
     // entirely and cuts this down to a fast file read. One cache file per
     // music track, named from its own filename, so adding/removing tracks
     // in midi/music/ never collides with or invalidates another track's cache.
+#ifdef __DJGPP__
+    // On a real DOS machine the first run's synth rendering can take a
+    // while (it's cached afterwards), so say so instead of a black screen.
+    SDL_SetRenderDrawColor(gRenderer, 15, 15, 30, 255);
+    SDL_RenderClear(gRenderer);
+    drawText("Baby Bounce Rescue", SCREEN_W/2, SCREEN_H/2 - 60, SDL_Color{ 230, 210, 60, 255 }, gFontBig, true);
+    drawText("Preparing music...", SCREEN_W/2, SCREEN_H/2 + 20, SDL_Color{ 255, 255, 255, 255 }, gFont, true);
+    SDL_RenderPresent(gRenderer);
+#endif
     gTrackPCM.resize(kMusicTrackCount);
     for (int i = 0; i < kMusicTrackCount; i++) {
         std::string cacheFile = "music_" + sanitizeForFilename(kMusicTracks[i].name) + ".bin";
@@ -1085,7 +1108,11 @@ int main(int argc, char** argv) {
             drawText("LEFT / RIGHT arrows - move between zones", SCREEN_W/2, SCREEN_H/2 - 20, white, gFont, true);
             drawText("1 / 2 / 3 - jump straight to a zone", SCREEN_W/2, SCREEN_H/2 + 10, white, gFont, true);
             drawText("Click a zone, or use a controller's stick/D-pad", SCREEN_W/2, SCREEN_H/2 + 40, white, gFont, true);
+#ifdef __DJGPP__
+            drawText("ESC - quit        H - high scores", SCREEN_W/2, SCREEN_H/2 + 70, white, gFont, true);
+#else
             drawText("F11 - toggle fullscreen        ESC - quit        H - high scores", SCREEN_W/2, SCREEN_H/2 + 70, white, gFont, true);
+#endif
             drawText("P - pause        M - mute music        S - mute sound        N - next track", SCREEN_W/2, SCREEN_H/2 + 100, white, gFont, true);
             drawText("[ ] - music volume        , . - sound volume", SCREEN_W/2, SCREEN_H/2 + 130, white, gFont, true);
             drawText("Press any key, click, or press a button to start", SCREEN_W/2, SCREEN_H/2 + 195, gold, gFont, true);
@@ -1377,7 +1404,11 @@ int main(int argc, char** argv) {
             SDL_Color overlay{ 0, 0, 0, 180 };
             fillRect(0, 0, SCREEN_W, SCREEN_H, overlay);
             SDL_Color gold{ 230, 210, 60, 255 };
+#ifdef __DJGPP__
+            drawText("Quit to DOS?", SCREEN_W/2, SCREEN_H/2 - 20, gold, gFontBig, true);
+#else
             drawText("Quit to desktop?", SCREEN_W/2, SCREEN_H/2 - 20, gold, gFontBig, true);
+#endif
             drawText("Your current run will be lost.", SCREEN_W/2, SCREEN_H/2 + 20, white, gFont, true);
             drawText("Y - quit        N / ESC - cancel", SCREEN_W/2, SCREEN_H/2 + 55, white, gFont, true);
         }
