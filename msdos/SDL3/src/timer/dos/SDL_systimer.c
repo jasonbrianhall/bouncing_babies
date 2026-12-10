@@ -32,7 +32,7 @@
    the same approach SDL2-dos used and gives sub-microsecond precision without
    any extra setup. */
 
-/* WarpNES-DOS: a clock that keeps running under a hypervisor.
+/* DOS fix: a clock that keeps running under a hypervisor.
 
    uclock() adds the PIT counter to the BIOS tick count at 0040:006C, which
    only the real-mode IRQ0 handler advances. Under a hypervisor such as
@@ -162,7 +162,7 @@ void SDL_SYS_DelayNS(Uint64 ns)
         DOS_Yield();
         return;
     }
-    /* WarpNES-DOS: wait on the same clock as SDL_GetTicks(), and idle with
+    /* DOS fix: wait on the same clock as SDL_GetTicks(), and idle with
        the DPMI "yield" call (INT 2Fh/1680h), which hands the time slice to
        the host (or hypervisor) instead of polling the timer hardware. */
     const Uint64 freq = SDL_GetPerformanceFrequency();

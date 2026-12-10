@@ -42,7 +42,7 @@
 #define GAMEPORT_BUTTON4 0x80 /* bit 7 */
 
 static Uint64 dos_joystick_next_poll_ns = 0;
-/* WarpNES-DOS: at most one read per frame, but never skip a frame. This
+/* DOS fix: at most one read per frame, but never skip a frame. This
    was 16 ms, as long as a 60 Hz frame: the main loop paces frames in whole
    milliseconds (16 or 17 ms apart, give or take the timer), so any frame a
    little early found the last read under 16 ms old and kept the stale
@@ -52,7 +52,7 @@ static Uint64 dos_joystick_next_poll_ns = 0;
    event pumps within one frame from reading it again. */
 #define DOS_JOYSTICK_POLL_INTERVAL_NS SDL_MS_TO_NS(8)
 
-/* WarpNES-DOS: steadier axis readings, especially under a hypervisor.
+/* DOS fix: steadier axis readings, especially under a hypervisor.
 
    The axes were timed with uclock(), which steps when the BIOS tick and
    the PIT counter are read across a tick (it does under vmdos), and every
@@ -69,7 +69,7 @@ static Uint64 dos_joystick_next_poll_ns = 0;
 #define AXIS_STD_MAX_US 1124
 #define CENTER_SAMPLES 5
 
-/* WarpNES-DOS: Gravis GamePad Pro in GrIP mode.
+/* DOS fix: Gravis GamePad Pro in GrIP mode.
 
    A GamePad Pro with its switch on GrIP (or vmdos with gravis=A / VMJOY's G)
    sends a 24-bit packet over and over on its two button lines: joystick A's
@@ -298,9 +298,9 @@ static bool AddDevice(const char *name, const char *path, Uint16 product)
 
 static bool DOS_JoystickInit(void)
 {
-    /* WarpNES-DOS: Gravis GamePad Pros (GrIP) first, on A then B; the
-       analog stick on A if A isn't one. WARPNES_GRIP=0 skips the GrIP probe. */
-    const char *env = SDL_getenv("WARPNES_GRIP");
+    /* DOS fix: Gravis GamePad Pros (GrIP) first, on A then B; the
+       analog stick on A if A isn't one. BB_GRIP=0 skips the GrIP probe. */
+    const char *env = SDL_getenv("BB_GRIP");
     bool grip_a = false;
 
     if (!env || *env != '0') {

@@ -7,8 +7,8 @@
  * first on the include path, so the unchanged "#include <SDL2/SDL.h>" in the
  * game sources lands here and the SDL2 names map onto SDL3.
  *
- * Based on WarpNES's msdos/compat/SDL2/SDL.h (itself from SDLPoP-DOS), plus
- * the renderer, queued-audio and SDL2-style event pieces this game needs.
+ * Covers what the game needs: basics, SDL2-style events, joysticks, the
+ * full-screen window, the renderer and queued audio devices.
  */
 #ifndef BB_SDL2_COMPAT_H
 #define BB_SDL2_COMPAT_H

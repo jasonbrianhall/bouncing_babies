@@ -3,8 +3,8 @@ Baby Bounce Rescue for MS-DOS
 
 The same game as the Windows/Linux SDL version, built for MS-DOS as a 32-bit
 protected-mode (DPMI) program on SDL3, whose DOS port provides the video
-(VESA), the Sound Blaster, the keyboard, the mouse and a gameport joystick.
-The build setup follows WarpNES's msdos/ folder.
+(VESA), the Sound Blaster, the keyboard, the mouse and a gameport joystick. Everything it needs to build
+is in this folder.
 
 
 Running it
@@ -93,8 +93,12 @@ next to it) or another DPMI host.
 What is here:
 
   * SDL3/ -- SDL3 source (https://libsdl.org, commit 4ca1b1c) with its DOS
-    port and WarpNES's / SDLPoP-DOS's fixes to it, as in WarpNES's msdos/
-    folder (tests, examples and the IDE project folders are left out).
+    port (tests, examples and the IDE project folders are left out), with
+    small DOS fixes marked "SDLPoP-DOS" and "DOS fix" in the source: keyboard
+    and Sound Blaster interrupt handlers not chained to the BIOS, the mouse
+    polled at most 100 times a second, a time-stamp-counter clock that keeps
+    running under hypervisors, steadier gameport readings, and Gravis
+    GamePad Pro (GrIP) support (SET BB_GRIP=0 skips its probe at startup).
   * sdl3-config/ -- SDL_build_config.h and SDL_revision.h, which SDL's CMake
     would generate; made once for DJGPP.
   * cwsdpmi/ -- CWSDPMI r7 by Charles W. Sandmann (binaries, source and

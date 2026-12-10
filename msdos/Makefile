@@ -12,7 +12,7 @@
 # https://github.com/andrewwutw/build-djgpp/releases), or Docker, which gets
 # the djfdyuruiry/djgpp image instead. Plus make, and sh + xxd for
 # ../generate_midi_headers.sh (the embedded music).
-# Everything else is in this folder (the layout follows WarpNES's msdos/):
+# Everything else is in this folder:
 #
 #   SDL3/         SDL3 source (libsdl.org, commit 4ca1b1c), with its DOS port:
 #                 VESA video, Sound Blaster, keyboard, INT 33h mouse, gameport.
