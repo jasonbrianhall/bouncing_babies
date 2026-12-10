@@ -128,7 +128,7 @@ jobs:
     - name: Install tools
       run: |
         sudo apt-get update
-        sudo apt-get install -y xxd make zip
+        sudo apt-get install -y xxd make zip libfl2   # libfl2: the prebuilt DJGPP binutils need it
 
     - name: Install DJGPP cross compiler
       run: |
